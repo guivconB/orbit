@@ -5,6 +5,8 @@ import { applyLoginItem, registerShortcut } from './system';
 import { createWindow, saveWindowState, setQuitting, showWindow } from './window';
 import { createTray } from './tray';
 import { registerIpcHandlers } from './ipc';
+import { startDailyScheduler, stopDailyScheduler } from './scheduler';
+import { closeHudWindow } from './hud';
 
 function start() {
   const prefs = getPreferences();
@@ -14,6 +16,7 @@ function start() {
   registerIpcHandlers();
   createWindow();
   createTray();
+  startDailyScheduler();
 
   if (!registerShortcut(prefs.shortcut)) {
     new Notification({
@@ -38,6 +41,8 @@ if (!app.requestSingleInstanceLock()) {
 
 app.on('before-quit', () => {
   setQuitting();
+  stopDailyScheduler();
+  closeHudWindow();
   saveWindowState();
 });
 

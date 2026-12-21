@@ -1,6 +1,7 @@
 import { app, Menu, Tray, nativeImage } from 'electron';
 import path from 'path';
 import { getMainWindow, isDev, setQuitting, showWindow } from './window';
+import { toggleHudWindow } from './hud';
 
 const DEFAULT_TOOLTIP = 'Orbit Dashboard';
 let tray: Tray | null = null;
@@ -14,6 +15,7 @@ export function createTray() {
   tray.setToolTip(DEFAULT_TOOLTIP);
   tray.setContextMenu(Menu.buildFromTemplate([
     { label: 'Abrir Painel', click: showWindow },
+    { label: 'Alternar Mini-HUD', click: () => { toggleHudWindow(); } },
     { type: 'separator' },
     {
       label: 'Sair',

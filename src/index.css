@@ -71,6 +71,9 @@
    ========================================================================== */
 body {
   background-color: var(--theme-app);
+  background-image:
+    radial-gradient(ellipse 80% 50% at 15% 0%, var(--theme-accent-muted), transparent 60%),
+    radial-gradient(ellipse 60% 40% at 85% 100%, var(--theme-accent-glow), transparent 65%);
   color: #f1f5f9;
   overflow: hidden;
   letter-spacing: -0.012em;

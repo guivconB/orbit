@@ -4,13 +4,23 @@ import './index.css'
 import App from './App.tsx'
 import { SettingsProvider } from './hooks/useSettings'
 import { FocusProvider } from './focus/FocusContext'
+import { AmbientProvider } from './focus/AmbientContext'
+import { MiniHud } from './components/MiniHud'
+
+const isHud = new URLSearchParams(window.location.search).get('hud') === '1';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <SettingsProvider>
-      <FocusProvider>
-        <App />
-      </FocusProvider>
-    </SettingsProvider>
+    {isHud ? (
+      <MiniHud />
+    ) : (
+      <SettingsProvider>
+        <FocusProvider>
+          <AmbientProvider>
+            <App />
+          </AmbientProvider>
+        </FocusProvider>
+      </SettingsProvider>
+    )}
   </StrictMode>,
 )

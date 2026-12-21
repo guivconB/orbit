@@ -4,6 +4,7 @@ import clsx from 'clsx';
 import type { Task, TaskStatus } from '../../shared/models';
 import { useCollection } from '../hooks/useCollection';
 import { WidgetShell, IconButton, EmptyState, inputClass } from './ui/WidgetShell';
+import { playTaskComplete, playSoftTick } from '../lib/sfx';
 
 type Tab = 'todo' | 'idea';
 
@@ -31,6 +32,8 @@ export function KanbanWidget() {
     if (task.status === 'idea' || !window.electronAPI) return;
     const api = window.electronAPI;
     const status: TaskStatus = task.status === 'todo' ? 'done' : 'todo';
+    if (status === 'done') playTaskComplete();
+    else playSoftTick();
     mutate(
       list => list.map(t => (t.id === task.id ? { ...t, status } : t)),
       () => api.updateTaskStatus(task.id, status),
