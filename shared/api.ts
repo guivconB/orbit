@@ -24,6 +24,17 @@ export interface FocusProgress {
   label: string;
 }
 
+export interface HudState {
+  timeLabel: string;
+  isRunning: boolean;
+  mode: 'work' | 'break';
+  taskTitle: string | null;
+  taskId: number | null;
+}
+
+export type HudAction = 'toggle-focus' | 'complete-task' | 'expand-main' | 'close-hud';
+export type RitualMode = 'morning' | 'evening';
+
 export interface ElectronAPI {
   getNote: () => Promise<string>;
   saveNote: (content: string) => Promise<boolean>;
@@ -53,6 +64,10 @@ export interface ElectronAPI {
   showNotification: (title: string, body: string) => void;
   toggleFullscreen: () => void;
   setFocusProgress: (state: FocusProgress) => void;
+  toggleHud: () => Promise<boolean>;
+  isHudOpen: () => Promise<boolean>;
+  sendHudState: (state: HudState) => void;
+  sendHudAction: (action: HudAction) => void;
 
   getPreferences: () => Promise<OrbitPreferences>;
   setPreferences: (patch: PreferencesPatch) => Promise<{ ok: boolean; error?: string; prefs: OrbitPreferences }>;
@@ -71,4 +86,10 @@ export interface ElectronAPI {
 
   /** Chamado quando o atalho global pede para abrir a paleta de comandos. */
   onOpenPalette: (callback: () => void) => () => void;
+
+  /** Eventos do Mini-HUD e rituais diários. */
+  onHudState: (callback: (state: HudState) => void) => () => void;
+  onHudAction: (callback: (action: HudAction) => void) => () => void;
+  onHudStatus: (callback: (open: boolean) => void) => () => void;
+  onOpenRitual: (callback: (mode: RitualMode) => void) => () => void;
 }

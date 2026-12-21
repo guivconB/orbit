@@ -1,6 +1,6 @@
 import { contextBridge, ipcRenderer } from 'electron';
 import type { IpcRendererEvent } from 'electron';
-import type { ElectronAPI } from '../shared/api';
+import type { ElectronAPI, HudAction, HudState, RitualMode } from '../shared/api';
 import type { DataTopic } from '../shared/models';
 
 // O tipo ElectronAPI garante que esta ponte e o que a tela espera não saiam de sincronia.
@@ -39,6 +39,10 @@ const api: ElectronAPI = {
   showNotification: (title, body) => ipcRenderer.send('show-notification', { title, body }),
   toggleFullscreen: () => ipcRenderer.send('toggle-fullscreen'),
   setFocusProgress: (state) => ipcRenderer.send('focus-progress', state),
+  toggleHud: () => ipcRenderer.invoke('toggle-hud'),
+  isHudOpen: () => ipcRenderer.invoke('is-hud-open'),
+  sendHudState: (state) => ipcRenderer.send('hud-state', state),
+  sendHudAction: (action) => ipcRenderer.send('hud-action', action),
 
   // Preferências do sistema
   getPreferences: () => ipcRenderer.invoke('get-preferences'),
@@ -69,6 +73,30 @@ const api: ElectronAPI = {
     return () => {
       ipcRenderer.removeListener('open-palette', listener);
     };
+  },
+
+  onHudState: (callback) => {
+    const listener = (_e: IpcRendererEvent, state: HudState) => callback(state);
+    ipcRenderer.on('hud-state', listener);
+    return () => ipcRenderer.removeListener('hud-state', listener);
+  },
+
+  onHudAction: (callback) => {
+    const listener = (_e: IpcRendererEvent, action: HudAction) => callback(action);
+    ipcRenderer.on('hud-action', listener);
+    return () => ipcRenderer.removeListener('hud-action', listener);
+  },
+
+  onHudStatus: (callback) => {
+    const listener = (_e: IpcRendererEvent, open: boolean) => callback(open);
+    ipcRenderer.on('hud-status', listener);
+    return () => ipcRenderer.removeListener('hud-status', listener);
+  },
+
+  onOpenRitual: (callback) => {
+    const listener = (_e: IpcRendererEvent, mode: RitualMode) => callback(mode);
+    ipcRenderer.on('open-ritual', listener);
+    return () => ipcRenderer.removeListener('open-ritual', listener);
   },
 };
 

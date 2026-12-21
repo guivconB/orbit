@@ -266,6 +266,44 @@ export const ACTIONS: readonly OrbitAction[] = [
       return `Link "${p.title}" salvo.`;
     },
   },
+
+  // ---------- Imersão, Rituais e Mini-HUD ----------
+  {
+    id: 'open_zen_mode',
+    title: 'Abrir Modo Zen (Cabine de Foco)',
+    description: 'Abre a tela imersiva de foco com cenários e mixer de sons ambiente.',
+    keywords: ['zen', 'cabine', 'foco', 'imersivo', 'chuva', 'ambiente'],
+    params: [],
+    run() {
+      window.dispatchEvent(new CustomEvent('orbit:open-zen'));
+      return 'Modo Zen aberto.';
+    },
+  },
+  {
+    id: 'open_ritual',
+    title: 'Abrir Ritual Diário',
+    description: 'Abre o ritual matinal (prioridades do dia) ou fechamento do dia.',
+    keywords: ['ritual', 'matinal', 'fechamento', 'planejar', 'dia'],
+    params: [
+      { name: 'mode', type: 'string', description: 'morning ou evening', enum: ['morning', 'evening'] },
+    ],
+    run(p) {
+      const mode = p.mode === 'evening' ? 'evening' : 'morning';
+      window.dispatchEvent(new CustomEvent('orbit:open-ritual', { detail: mode }));
+      return mode === 'morning' ? 'Ritual Matinal aberto.' : 'Fechamento do Dia aberto.';
+    },
+  },
+  {
+    id: 'toggle_mini_hud',
+    title: 'Alternar Mini-HUD flutuante',
+    description: 'Mostra ou esconde a barra flutuante sempre visível no Windows.',
+    keywords: ['hud', 'mini', 'flutuante', 'barra', 'janela'],
+    params: [],
+    async run(_p, ctx) {
+      const open = await ctx.api.toggleHud();
+      return open ? 'Mini-HUD ativado.' : 'Mini-HUD fechado.';
+    },
+  },
 ];
 
 export const findAction = (id: string) => ACTIONS.find(a => a.id === id);

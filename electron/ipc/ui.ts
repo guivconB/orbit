@@ -1,7 +1,9 @@
 import { ipcMain, Notification } from 'electron';
-import { getMainWindow } from '../window';
+import { getMainWindow, showWindow } from '../window';
 import { str } from '../validate';
 import { setTrayTooltip } from '../tray';
+import { closeHudWindow, isHudWindowOpen, toggleHudWindow, updateHudState } from '../hud';
+import type { HudAction, HudState } from '../../shared/api';
 
 export function registerUiHandlers() {
   ipcMain.on('show-notification', (_e, payload: { title?: unknown; body?: unknown }) => {
@@ -29,5 +31,33 @@ export function registerUiHandlers() {
   ipcMain.on('toggle-fullscreen', () => {
     const win = getMainWindow();
     if (win) win.setFullScreen(!win.isFullScreen());
+  });
+
+  ipcMain.handle('toggle-hud', () => toggleHudWindow());
+  ipcMain.handle('is-hud-open', () => isHudWindowOpen());
+
+  ipcMain.on('hud-state', (_e, state: HudState) => {
+    if (!state || typeof state !== 'object') return;
+    updateHudState({
+      timeLabel: typeof state.timeLabel === 'string' ? state.timeLabel.slice(0, 16) : '25:00',
+      isRunning: Boolean(state.isRunning),
+      mode: state.mode === 'break' ? 'break' : 'work',
+      taskTitle: typeof state.taskTitle === 'string' ? state.taskTitle.slice(0, 120) : null,
+      taskId: typeof state.taskId === 'number' ? state.taskId : null,
+    });
+  });
+
+  ipcMain.on('hud-action', (_e, action: HudAction) => {
+    if (action === 'expand-main') {
+      showWindow();
+      return;
+    }
+    if (action === 'close-hud') {
+      closeHudWindow();
+      return;
+    }
+    if (action === 'toggle-focus' || action === 'complete-task') {
+      getMainWindow()?.webContents.send('hud-action', action);
+    }
   });
 }

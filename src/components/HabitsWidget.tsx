@@ -5,6 +5,7 @@ import type { Habit } from '../../shared/models';
 import { localDate, lastDays } from '../lib/date';
 import { useCollection } from '../hooks/useCollection';
 import { WidgetShell, IconButton, EmptyState, inputClass } from './ui/WidgetShell';
+import { playHabitCheck, playSoftTick } from '../lib/sfx';
 
 const WEEKDAYS = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'];
 
@@ -36,6 +37,10 @@ export function HabitsWidget() {
   const handleToggle = (habitId: number, date: string) => {
     const api = window.electronAPI;
     if (!api) return;
+    const habit = habits.find(h => h.id === habitId);
+    const willCheck = habit ? !habit.logs.includes(date) : true;
+    if (willCheck) playHabitCheck();
+    else playSoftTick();
     mutate(
       list => list.map(h => (h.id === habitId ? { ...h, logs: toggleLog(h.logs, date) } : h)),
       () => api.toggleHabitLog(habitId, date),
